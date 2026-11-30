@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-    
+
     // --- Elements ---
     const chatForm = document.getElementById("chat-form");
     const messageInput = document.getElementById("message-input");
@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     logoutBtn.addEventListener('click', () => {
         localStorage.removeItem('username');
-        // We go to the Java logout to clear the session, 
+        // We go to the Java logout to clear the session,
         // which then redirects back to http://localhost:8000/
         window.location.href = 'http://localhost:8080/logout';
     });
@@ -62,14 +62,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // --- State ---
-    let chats = []; 
-    let currentChatId = null; 
+    let chats = [];
+    let currentChatId = null;
 
     // --- Starfield Background ---
     // (Starfield code remains the same as previous version)
     let stars = [];
-    const numStars = 600; 
-    const speed = 0.8; 
+    const numStars = 600;
+    const speed = 0.8;
 
     function resizeCanvas() {
         canvas.width = window.innerWidth;
@@ -80,10 +80,10 @@ document.addEventListener("DOMContentLoaded", () => {
         stars = [];
         for (let i = 0; i < numStars; i++) {
             stars.push({
-                x: Math.random() * canvas.width - canvas.width / 2, 
+                x: Math.random() * canvas.width - canvas.width / 2,
                 y: Math.random() * canvas.height - canvas.height / 2,
-                z: Math.random() * canvas.width, 
-                pz: Math.random() * canvas.width 
+                z: Math.random() * canvas.width,
+                pz: Math.random() * canvas.width
             });
         }
     }
@@ -92,18 +92,18 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.fillStyle = 'black';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.save();
-        ctx.translate(canvas.width / 2, canvas.height / 2); 
+        ctx.translate(canvas.width / 2, canvas.height / 2);
 
         for (let star of stars) {
-            star.z -= speed; 
-            if (star.z <= 0) { 
+            star.z -= speed;
+            if (star.z <= 0) {
                 star.x = Math.random() * canvas.width - canvas.width / 2;
                 star.y = Math.random() * canvas.height - canvas.height / 2;
                 star.z = canvas.width;
-                star.pz = star.z; 
+                star.pz = star.z;
             }
 
-            const k = 256.0 / star.z; 
+            const k = 256.0 / star.z;
             const px = star.x * k;
             const py = star.y * k;
 
@@ -115,8 +115,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 continue;
             }
 
-            const size = (1 - star.z / canvas.width) * 4; 
-            
+            const size = (1 - star.z / canvas.width) * 4;
+
             const brightness = Math.min(1, Math.max(0.1, (1 - star.z / canvas.width) * (0.4 + Math.random() * 0.6)));
             const colorVal = Math.floor(brightness * 255);
             ctx.fillStyle = `rgb(${colorVal}, ${colorVal}, ${colorVal})`;
@@ -124,18 +124,18 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.beginPath();
             ctx.arc(px, py, size / 2, 0, Math.PI * 2);
             ctx.fill();
-            
+
             const prevK = 256.0 / star.pz;
             const prevX = star.x * prevK;
             const prevY = star.y * prevK;
             ctx.strokeStyle = `rgba(${colorVal}, ${colorVal}, ${colorVal}, ${brightness * 0.5})`;
-            ctx.lineWidth = size * 0.5; 
+            ctx.lineWidth = size * 0.5;
             ctx.beginPath();
             ctx.moveTo(prevX, prevY);
             ctx.lineTo(px, py);
             ctx.stroke();
-            
-            star.pz = star.z; 
+
+            star.pz = star.z;
         }
         ctx.restore();
     }
@@ -150,7 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
     animateStars();
     window.addEventListener('resize', () => {
         resizeCanvas();
-        createStars(); 
+        createStars();
     });
 
 
@@ -160,7 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const storedChats = localStorage.getItem("atsChats");
         chats = storedChats ? JSON.parse(storedChats) : [];
         if (chats.length === 0) {
-            startNewChat(); 
+            startNewChat();
         } else {
             const lastChatId = localStorage.getItem("atsLastChatId");
              // Ensure lastChatId is treated as a number for comparison if IDs are numbers
@@ -177,9 +177,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- MODIFIED: Render Chat List with Delete Button ---
     function renderChatList() {
-        chatList.innerHTML = ""; 
+        chatList.innerHTML = "";
         const searchTerm = searchInput.value.toLowerCase();
-        const sortedChats = [...chats].sort((a, b) => b.id - a.id); 
+        const sortedChats = [...chats].sort((a, b) => b.id - a.id);
 
         sortedChats.forEach(chat => {
             const chatName = chat.name || `Chat ${new Date(chat.id).toLocaleTimeString()}`;
@@ -196,7 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const listItem = document.createElement("div");
             listItem.classList.add("chat-list-item");
             listItem.textContent = chatName;
-            listItem.dataset.chatId = chat.id; 
+            listItem.dataset.chatId = chat.id;
             if (chat.id === currentChatId) {
                 listItem.classList.add("active");
             }
@@ -209,7 +209,7 @@ document.addEventListener("DOMContentLoaded", () => {
             deleteBtn.classList.add("delete-chat-btn");
             deleteBtn.innerHTML = '<i class="fas fa-times"></i>'; // 'X' icon
             deleteBtn.title = "Delete Chat"; // Tooltip
-            deleteBtn.dataset.chatId = chat.id; 
+            deleteBtn.dataset.chatId = chat.id;
             deleteBtn.addEventListener("click", (event) => {
                 event.stopPropagation(); // Prevent triggering the chat load event
                 // Optional: Add confirmation dialog
@@ -221,7 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
             // Append item and button to the container
             itemContainer.appendChild(listItem);
             itemContainer.appendChild(deleteBtn);
-            
+
             // Append container to the list
             chatList.appendChild(itemContainer);
         });
@@ -232,7 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function deleteChat(chatIdToDelete) {
         // Filter out the chat to be deleted
         chats = chats.filter(chat => chat.id !== chatIdToDelete);
-        
+
         // If the deleted chat was the current chat, load another one
         if (currentChatId === chatIdToDelete) {
             if (chats.length > 0) {
@@ -245,22 +245,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 return; // startNewChat already saves and renders
             }
         }
-        
+
         saveChats(); // Save the updated chat list
         renderChatList(); // Re-render the sidebar
     }
     // ---------------------------------
 
     function startNewChat() {
-        currentChatId = Date.now(); 
+        currentChatId = Date.now();
         const newChat = {
             id: currentChatId,
-            name: null, 
-            messages: [{ sender: "bot", html: "Hello! I'm your resume assistant. Ask me anything about the candidates in the database." }] 
+            name: null,
+            messages: [{ sender: "bot", html: "Hello! I'm your resume assistant. Ask me anything about the candidates in the database." }]
         };
         chats.push(newChat);
         renderMessages(newChat.messages);
-        renderChatList(); 
+        renderChatList();
         messageInput.value = "";
         messageInput.focus();
         saveChats();
@@ -273,23 +273,23 @@ document.addEventListener("DOMContentLoaded", () => {
         if (chatToLoad) {
             currentChatId = idToLoad;
             renderMessages(chatToLoad.messages);
-            renderChatList(); 
-            localStorage.setItem("atsLastChatId", currentChatId); 
+            renderChatList();
+            localStorage.setItem("atsLastChatId", currentChatId);
         } else {
             console.error("Chat not found:", idToLoad, "(Original was:", chatId, ")");
             if (chats.length > 0) {
                  const newestChatId = Math.max(...chats.map(c => c.id));
-                 loadChat(newestChatId); 
+                 loadChat(newestChatId);
             } else {
-                startNewChat(); 
+                startNewChat();
             }
         }
     }
 
     function renderMessages(messages) {
-        chatMessages.innerHTML = ""; 
+        chatMessages.innerHTML = "";
         messages.forEach(msg => {
-            appendMessage(msg.sender, msg.html, false); 
+            appendMessage(msg.sender, msg.html, false);
         });
     }
 
@@ -306,7 +306,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const currentChat = chats.find(chat => chat.id === currentIdNum);
             if (currentChat) {
                 currentChat.messages.push({ sender: sender, html: messageHTML });
-                saveChats(); 
+                saveChats();
             } else {
                 console.error("Could not find current chat to save message:", currentIdNum)
             }
@@ -343,9 +343,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const currentIdNum = typeof currentChatId === 'string' ? parseInt(currentChatId, 10) : currentChatId;
         const currentChat = chats.find(chat => chat.id === currentIdNum);
-        if (currentChat && !currentChat.name && currentChat.messages.length === 2) { 
+        if (currentChat && !currentChat.name && currentChat.messages.length === 2) {
             currentChat.name = userMessageText.substring(0, 30) + (userMessageText.length > 30 ? "..." : "");
-            renderChatList(); 
+            renderChatList();
             saveChats();
         }
 
@@ -364,7 +364,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!response.ok) {
                 const errorData = await response.json();
                 const errorMessage = `Error: ${errorData.detail || "Server error"}`;
-                appendMessage("bot", errorMessage); 
+                appendMessage("bot", errorMessage);
                 return;
             }
 
@@ -385,7 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
             chatMessages.removeChild(loadingMessage);
             console.error("Fetch error:", error);
-            appendMessage("bot", "Sorry, connection error. Please try again."); 
+            appendMessage("bot", "Sorry, connection error. Please try again.");
         }
     });
 

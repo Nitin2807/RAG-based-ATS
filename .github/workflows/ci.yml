@@ -1,0 +1,37 @@
+name: CI pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  vulnerability-check:
+    name: Dependency audit (SCA)
+    uses: ./.github/workflows/vulnerability-check.yml
+
+  sast-check:
+    name: Security scan (SAST)
+    uses: ./.github/workflows/sast-check.yml
+
+  lint-format-check:
+    name: Lint & format
+    needs: [vulnerability-check, sast-check]
+    uses: ./.github/workflows/lint-format-check.yml
+
+  pipeline-success:
+    name: Pipeline success
+    needs: [vulnerability-check, sast-check, lint-format-check]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Pipeline succeeded
+        if: "!contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')"
+        run: echo "All CI checks passed!"
+      - name: Pipeline failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "One or more CI checks failed or were cancelled."
+          exit 1

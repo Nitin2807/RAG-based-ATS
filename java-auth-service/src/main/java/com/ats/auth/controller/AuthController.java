@@ -46,7 +46,7 @@ public class AuthController {
         );
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
-        
+
         Map<String, String> response = new HashMap<>();
         response.put("username", authentication.getName());
         response.put("message", "Login successful");

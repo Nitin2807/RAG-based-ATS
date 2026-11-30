@@ -245,13 +245,13 @@ body {
     word-wrap: break-word;
     line-height: 1.5;
     animation: float 5s ease-in-out infinite; /* Slower, smoother float */
-    
+
     /* Glass Effect */
     background-color: rgba(255, 255, 255, 0.08); /* Very faint white background */
     border: 1px solid rgba(255, 255, 255, 0.15); /* Faint white border */
     backdrop-filter: blur(10px); /* Stronger blur for glass */
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* Soft shadow */
-    
+
     transition: background-color 0.3s ease, transform 0.3s ease; /* Smooth hover */
     color: #e0e0e0; /* Ensure text is readable */
 }

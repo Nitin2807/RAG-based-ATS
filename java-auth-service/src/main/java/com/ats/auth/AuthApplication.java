@@ -13,9 +13,9 @@ public class AuthApplication {
                 .ignoreIfMalformed()
                 .ignoreIfMissing()
                 .load();
-        
+
         dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
-        
+
         SpringApplication.run(AuthApplication.class, args);
     }
 }

@@ -124,9 +124,7 @@ async def handle_query(request: QueryRequest):
             question
         )  # await is used because I am calling an async method
         source_files = list(
-            set(
-                doc.metadata.get("source") for doc in docs if doc.metadata.get("source")
-            )
+            {doc.metadata.get("source") for doc in docs if doc.metadata.get("source")}
         )
         # If 5 of the 10 chunks came from the same file, set() removes the duplicates so the recruiter only sees the filename once.
         answer = await app_state["main_chain"].ainvoke(question)
@@ -151,6 +149,8 @@ async def get_pdf(filename: str):
             media_type="application/pdf",
             headers={"Content-Disposition": f"inline; filename={filename}"},
         )
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Error retrieving PDF: {e}")
         raise HTTPException(status_code=500, detail="Error retrieving PDF")
